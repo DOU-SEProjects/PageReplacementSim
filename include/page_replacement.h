@@ -4,6 +4,14 @@
 #include <vector>
 #include <string>
 
+// Simülatör iskeletinde kullanılan sayfa çerçevesi.
+struct PageFrame {
+    int pageNumber = -1;
+    bool occupied = false;
+    int lastUsed = 0;
+    bool referenceBit = false;
+};
+
 // Bellekteki her bir fiziksel çerçeveyi (frame) temsil eden yapı
 struct Frame {
     int page_id;      // Sayfa numarası (-1 ise boş çerçeve)
@@ -32,6 +40,23 @@ public:
 
     int get_page_faults() const { return page_faults; }
     int get_page_hits() const { return page_hits; }
+};
+
+// Algoritma uygulamalarının ekleneceği ortak simülatör iskeleti.
+class Simulator {
+private:
+    std::vector<PageFrame> frames;
+    int frameCount;
+    std::vector<int> pageReferences;
+
+public:
+    Simulator(const std::vector<int>& references, int count)
+        : frames(count), frameCount(count), pageReferences(references) {}
+
+    void runFIFO();
+    void runLRU();
+    void runOptimal();
+    void runClock();
 };
 
 #endif // PAGE_REPLACEMENT_H
