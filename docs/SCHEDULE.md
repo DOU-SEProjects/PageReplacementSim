@@ -25,8 +25,7 @@
   - LRU, Clock ve Optimal modüllerinin çekirdek kodlama çalışmalarının devam ettirilmesi.
   - Sprint 1 ara kontrolü için kod deposu ve dokümantasyonun derlenmesi.
 
-- **6. Hafta (19 Ekim - 25 Ekim): 1. Ara Değerlendirme (Sprint 1) ve Entegrasyon Başlangıcı**
-  - Sprint 1 tesliminin yapılması: Çalışan Git reposu, README, InputParser, tamamlanan FIFO PoC ve devam eden modüllerin sunulması.
+- **6. Hafta (19 Ekim - 25 Ekim): Entegrasyon Başlangıcı**
   - LRU ve Clock algoritmalarının `PageReplacer` çekirdeğine bağlanması ve ilk ortak çalışma denemeleri.
   - Modüller arası veri aktarım uyumunun kontrol edilmesi.
 
