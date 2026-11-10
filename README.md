@@ -15,7 +15,7 @@ C++17 ile FIFO, LRU, Optimal ve Clock algoritmalarını aynı sayfa referans diz
 | Optimal | Ortak simülatöre bağlı; CLI'da `opt` ile seçilebilir (#10). |
 | Clock | Bu çalışma sürümünde ortak arayüz ve Simulator üzerinden `clock` seçimiyle çalışıyor; henüz main'e gönderilmedi. |
 | LRU | İncelenen uzak dallarda uygulama bulunmadı; görev #7 açık. |
-| Dört algoritma karşılaştırması, grafikler ve final raporu | Henüz tamamlanmadı. |
+| FIFO, OPT ve Clock karşılaştırması | `compare` komutuyla mevcut çalışma dalında kullanılabilir. LRU geldiğinde karşılaştırmaya eklenebilir. |
 
 Aşağıdaki komutlar bu sürüm içindir. Takvimde bir haftanın geçmiş olması, o işin tamamlandığını göstermez.
 
@@ -51,7 +51,7 @@ Make kullanmadan derleme:
 g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp src/input_parser.cpp src/fifo.cpp src/simulator.cpp src/optimal.cpp src/clock.cpp -o simulator
 ```
 
-Kullanım: `simulator [dosya] [çerçeve_sayısı] [fifo|opt|clock]`. Varsayılan dosya `data/input.txt`, çerçeve sayısı **3**, algoritma **fifo** değerindedir.
+Kullanım: `simulator [dosya] [çerçeve_sayısı] [fifo|opt|clock|compare]`. Varsayılan dosya `data/input.txt`, çerçeve sayısı **3**, algoritma **fifo** değerindedir. `compare`, şu an bağlı olan FIFO, OPT ve Clock algoritmalarını aynı girdi/çerçeve ayarında ve boş bellekle çalıştırıp sonuç tablosu üretir.
 
 ## Testler ve çerçeve seçimi
 
@@ -67,9 +67,10 @@ make test
 ./simulator data/sample20.txt 3 opt
 ./simulator data/input.txt 3 clock
 ./simulator data/input.txt 4 clock
+./simulator data/input.txt 3 compare
 ```
 
-Bu sürümde `main` parametreleri okur, `Simulator` çalışmayı ve adım çıktısını yönetir, seçilen algoritma sayfa değiştirme kararını verir. Çerçeve sayısı pozitif tam sayı olmalıdır. OPT, Belady dizisinde 3 ve 4 çerçeve için sırasıyla 7 ve 6, `data/sample20.txt` için 3 çerçevede 9 sayfa hatası verir. Clock da ortak yöneticiye bağlıdır; LRU henüz bağlı değildir.
+Bu sürümde `main` parametreleri okur, `Simulator` çalışmayı ve adım çıktısını yönetir, seçilen algoritma sayfa değiştirme kararını verir. Çerçeve sayısı pozitif tam sayı olmalıdır. OPT, Belady dizisinde 3 ve 4 çerçeve için sırasıyla 7 ve 6, `data/sample20.txt` için 3 çerçevede 9 sayfa hatası verir. Clock da ortak yöneticiye bağlıdır; LRU henüz bağlı değildir. LRU eklendiğinde seçim listesine ve karşılaştırma listesine ayrıca eklenmelidir.
 
 ## Girdi ve beklenen sonuçlar
 
