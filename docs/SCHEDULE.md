@@ -1,5 +1,7 @@
 ## 📅 10 Haftalık Proje Takvimi ve Yol Haritası
 
+Bu liste başlangıçta belirlenen hedef takvimdir; tamamlanma kaydı değildir. 10 Kasım 2026 gerçekleşen durum: [TASK_STATUS.md](TASK_STATUS.md). Ana dal ile açık PR kapsamları ayrı izlenir. 11 Kasım ara sunumu için çalışan çekirdek, modül entegrasyonu, temel metrikler ve bireysel Git katkısı gösterilecektir; dört algoritmanın birlikte çalıştığı henüz iddia edilmez.
+
 - **1. Hafta (14 Eylül - 20 Eylül): Grup Oluşumu, Konu Seçimi ve Repo Kurulumu**
   - 4 kişilik ekibin kurulması ve BİM 361 Sayfa Değiştirme Simülatörü konusunun belirlenmesi.
   - Ortak GitHub reposunun açılması ve branch kurallarının netleştirilmesi.
@@ -47,9 +49,9 @@
 - **10. Hafta (16 Kasım - 22 Kasım): Final Proje Teslimi ve Canlı Kod Demosu**
   - Git deposunun nihai sürümünün (tüm kaynak kodlar, test dosyaları ve teknik rapor) teslim edilmesi.
   - Simülatörün hoca karşısında canlı olarak derlenip farklı parametrelerle çalıştırılması (canlı terminal demosu).
- - Algoritma tasarımları, karşılaştırma metrikleri ve elde edilen sonuçlara dair soruların yanıtlanması.
+  - Algoritma tasarımları, karşılaştırma metrikleri ve elde edilen sonuçlara dair soruların yanıtlanması.
 
-</details>
+
 
 ---
 

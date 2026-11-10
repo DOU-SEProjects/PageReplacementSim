@@ -1,6 +1,6 @@
-# Gereksinim Analizi ve Literatür Araştırması (Sprint 1)
+# Gereksinim Analizi ve Algoritma Notları
 
-Bu doküman, BIM 361 Sanal Bellek Sayfa Değiştirme Simülatörü projesinin 1. ve 2. haftalarında yürütülen gereksinim analizi, literatür araştırması ve temel mimari kararlarını içerir.
+Bu doküman hedef gereksinimleri ve algoritmaların teorik arka planını içerir. Gereksinimlerin listelenmesi, hepsinin uygulandığı anlamına gelmez. 10 Kasım 2026 gerçekleşen durum için TASK_STATUS.md dosyasına bakın.
 
 ---
 
@@ -22,7 +22,7 @@ Bu doküman, BIM 361 Sanal Bellek Sayfa Değiştirme Simülatörü projesinin 1.
 
 ## 2. Mimari Akış ve Bileşen Hiyerarşisi
 
-Sistem, sorumlulukların ayrılığı (Separation of Concerns) prensibine göre tasarlanmıştır:
+Aşağıdaki çizim hedef mimariyi gösterir. Ana dalda parser + FIFO prototipi vardır; ortak yönetici PR #13 kapsamında hazırlanmış fakat henüz birleştirilmemiştir:
 
 ```text
 [ data/input.txt ]
@@ -43,6 +43,7 @@ Sistem, sorumlulukların ayrılığı (Separation of Concerns) prensibine göre 
         │
         ▼
 [ Çıktı & Raporlama ] ──► (Fault Oranları, Trace Kayıtları, Grafik Analizleri)
+```
 
 ## 3. Ekip Literatür Taraması ve Teorik Arka Plan
 
@@ -54,7 +55,7 @@ Sprint 1 kapsamında ekip üyeleri, simülatöre dahil edilecek algoritmaların 
   * Bir sayfaya erişildiğinde biti `1` yapılır.
   * Sayfa tahliyesi gerektiğinde gösterge ilerler: Eğer bit `1` ise, sayfaya "ikinci bir şans" verilerek bit `0` yapılır ve gösterge bir sonraki çerçeveye geçer.
   * Biti `0` olan ilk sayfa kurban (victim) seçilerek bellekten atılır ve yeni sayfa buraya yüklenir.
-* **Karmaşıklık ve Maliyet:** En kötü durumda tüm bitler `1` ise liste tam bir tur döner ($O(N)$), ortalama durumda ise amortize $O(1)$ sürede kurban bulur. Saf LRU gibi pahalı donanım sayaçları veya çift yönlü bağlı liste güncellemesi gerektirmez; tek bir bitlik donanım desteği yeterlidir.
+* **Karmaşıklık ve Maliyet:** En kötü durumda tüm bitler `1` ise liste tam bir tur döner ($O(F)$), kurban taraması referans bitlerinin durumuna bağlıdır. Mevcut prototipte hit araması da çerçeveleri taradığı için bir erişim O(F) süre alır. Saf LRU gibi pahalı donanım sayaçları veya çift yönlü bağlı liste güncellemesi gerektirmez; tek bir bitlik donanım desteği yeterlidir.
 
 ### 3.2. LRU (Least Recently Used) Algoritması — Melikenur
 * **Literatür Özeti:** Sayfa erişimlerindeki zamansal yerellik (temporal locality) prensibine dayanır. Bellekte en uzun süredir erişilmeyen sayfanın yakın gelecekte de talep edilme olasılığının en düşük olduğu varsayımını kabul eder.
@@ -64,7 +65,7 @@ Sprint 1 kapsamında ekip üyeleri, simülatöre dahil edilecek algoritmaların 
 ### 3.3. Optimal (MIN / Belady) Algoritması — Kubilay
 * **Literatür Özeti:** L. A. Belady tarafından 1966 yılında ortaya atılan bu algoritma, teorik olarak sabit çerçeve boyutunda elde edilebilecek minimum sayfa hatası (page fault) sayısını üretir.
 * **Çalışma Prensibi:** Bellek doluyken yeni bir sayfa geldiğinde, gelecekteki referans dizisi taranır. Gelecekte en uzun süre kullanılmayacak (veya bir daha hiç talep edilmeyecek) olan sayfa kurban seçilir.
-* **Uygulama Amacı:** İşletim sistemleri çalışma anında gelecekte hangi sayfaların talep edileceğini bilemeyeceği için pratikte genel amaçlı OS çekirdeklerinde doğrudan uygulanamaz. Ancak simülatör projelerinde diğer algoritmaların başarımını (heuristics) kıyaslamak için üst sınır (benchmark/oracle) olarak kullanılır.
+* **Uygulama Amacı:** İşletim sistemleri çalışma anında gelecekte hangi sayfaların talep edileceğini bilemeyeceği için pratikte genel amaçlı OS çekirdeklerinde doğrudan uygulanamaz. Ancak simülatör projelerinde diğer algoritmaların başarımını (heuristics) kıyaslamak için sayfa hatası sayısında alt sınır (benchmark/oracle) olarak kullanılır.
 
 ### 3.4. FIFO (First-In-First-Out) Algoritması — Ahmet Efe
 * **Literatür Özeti:** Sanal bellek yönetiminde tasarlanan en ilkel tahliye yöntemidir. Belleğe ilk yüklenen sayfanın ilk tahliye edileceği varsayımına dayanır.
@@ -73,19 +74,24 @@ Sprint 1 kapsamında ekip üyeleri, simülatöre dahil edilecek algoritmaların 
 
 ---
 
-## 4. Algoritma Karşılaştırma Özeti
+## 4. Karmaşıklık ve karşılaştırma
 
-| Algoritma | Zaman Karmaşıklığı | Donanım/Bellek Maliyeti | Belady Anomalisi Riski | Pratik Uygulanabilirlik |
-| :--- | :--- | :--- | :--- | :--- |
-| **FIFO** | $O(1)$ | Çok Düşük (Basit sayaç/kuyruk) | **Var** (Kanıtlandı) | Yetersiz başarım |
-| **LRU** | $O(1)$ yığın / $O(N)$ dizi | Yüksek (Zaman damgası / pointer) | **Yok** (Stack Algoritması) | Yüksek maliyetli |
-| **Clock** | Amortize $O(1)$ / Maks $O(N)$ | Düşük (Çerçeve başına 1 bit) | **Yok** (FIFO türevi ama bit korumalı) | **Çok Yüksek** (Modern OS'lar) |
-| **Optimal** | $O(N \times M)$ ileri tarama | Uygulanamaz (Gelecek bilgisi gerekir) | **Yok** (Stack Algoritması) | Sadece Kıyaslama (Benchmark) |
+F: çerçeve sayısı, R: kalan referans sayısı. Aşağıdaki maliyetler bir sayfa erişimi içindir; tüm diziyi çalıştırma maliyeti değildir. Konsola yazdırma maliyeti ayrıca değerlendirilmelidir.
+
+| Algoritma | Uygulama / yaklaşım | Erişim maliyeti | Belady anomalisi |
+|---|---|---|---|
+| FIFO | Mevcut dizi taraması + dairesel kurban indisi | Hit araması O(F); dolu bellekte kurban indisi güncelleme O(1) | Oluşabilir. |
+| LRU | Henüz entegre değil; liste + hash kullanılırsa beklenen O(1), dizi taraması kullanılırsa O(F) | Seçilecek uygulamaya bağlı | Doğru LRU'da çerçeve artışı fault sayısını artırmaz. |
+| Clock | Bağımsız prototipte hit araması ve referans biti taraması | O(F) | LRU'nun stack garantisine sahip olduğu varsayılamaz. |
+| Optimal | Mevcut geleceğe tarama uygulaması | Hit O(F); dolu bellekte en kötü O(F × R) | Minimum fault için teorik karşılaştırma sınırı. |
+
+Clock için önceki “referans biti olduğu için anomali olmaz” ifadesi kaldırıldı. Algoritma sonuçları belirli referans dizileri üzerinde ölçülmelidir; her girdide Clock'un LRU kadar iyi sonuç vereceği garanti edilmez.
+
+Teorik başvuru: [OSTEP, Beyond Physical Memory: Policies](https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf). Bu ders kaynağı algoritma mantıkları içindir; projenin test sonuçlarının yerine geçmez.
 
 ---
-
 ## 5. Sprint 1 Çıktıları ve Doğrulama
 
 * Ortak veri yapısı (`Frame`) ve arayüz sınıfı (`PageReplacer`) `include/page_replacement.h` altında tanımlandı.
 * Belady anomalisini tetikleyen 12 elemanlı referans dizisi (`data/input.txt`) hazırlandı.
-* Temel derleme altyapısı (`Makefile`) C++17 standartlarında kurularak ana giriş noktası (`src/main.cpp`) ile girdi doğrulandı.
+* Ana dalda parser ve 3 çerçeveli FIFO birleştirildi; gerçek GNU Make ile temiz derleme ve iki örnek girdi doğrulandı. PR #13, ortak yönetici ve dinamik FIFO çerçeve seçimini içerir; bu özellikler henüz main içinde değildir.
