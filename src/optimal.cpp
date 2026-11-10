@@ -1,26 +1,12 @@
 #include "optimal.h"
 
-#include <ostream>
 #include <stdexcept>
 
-namespace {
-
-int checked_frame_count(int count) {
-    if (count <= 0) {
-        throw std::invalid_argument("Frame count must be positive");
-    }
-    return count;
-}
-
-} // namespace
-
-OptimalReplacer::OptimalReplacer(const std::vector<int>& references,
-                                 int frameCount, std::ostream& output)
-    : PageReplacer(checked_frame_count(frameCount)),
-      references_(references), next_reference_(0), output_(output) {
-    for (std::size_t i = 0; i < references_.size(); ++i) {
-        if (references_[i] < 0) {
-            throw std::invalid_argument("Page numbers must be non-negative");
+OptimalReplacer::OptimalReplacer(const std::vector<int>& references, int frameCount)
+    : PageReplacer(frameCount), references_(references) {
+    for (int page : references_) {
+        if (page < 0) {
+            throw std::invalid_argument("Sayfa numarasi negatif olamaz.");
         }
     }
 }
@@ -52,27 +38,10 @@ std::size_t OptimalReplacer::choose_victim() const {
     return victim;
 }
 
-void OptimalReplacer::print_step(int page_id, bool hit) const {
-    output_ << "[Adim " << next_reference_ + 1 << "] Gelen: " << page_id
-            << " | Cerceveler: [";
-    for (std::size_t i = 0; i < frames.size(); ++i) {
-        if (i != 0) {
-            output_ << ", ";
-        }
-        if (frames[i].page_id == -1) {
-            output_ << '-';
-        } else {
-            output_ << frames[i].page_id;
-        }
-    }
-    output_ << "] | Durum: " << (hit ? "HIT" : "FAULT")
-            << " | Toplam Page Fault: " << page_faults << '\n';
-}
-
 void OptimalReplacer::access_page(int page_id) {
     if (next_reference_ >= references_.size() ||
         references_[next_reference_] != page_id) {
-        throw std::invalid_argument("Page accesses must follow the reference string");
+        throw std::invalid_argument("OPT erisimleri referans dizisini izlemeli.");
     }
 
     bool hit = false;
@@ -100,19 +69,5 @@ void OptimalReplacer::access_page(int page_id) {
         frames[target].page_id = page_id;
     }
 
-    print_step(page_id, hit);
     ++next_reference_;
-}
-
-void OptimalReplacer::run() {
-    while (next_reference_ < references_.size()) {
-        access_page(references_[next_reference_]);
-    }
-    output_ << "Toplam Page Fault: " << page_faults << '\n';
-}
-
-void runOptimal(const std::vector<int>& references, int frameCount,
-                std::ostream& output) {
-    OptimalReplacer simulator(references, frameCount, output);
-    simulator.run();
 }
