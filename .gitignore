@@ -3,6 +3,7 @@ build/
 bin/
 simulator
 *.o
+*.d
 *.out
 *.exe
 
