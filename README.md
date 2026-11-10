@@ -4,7 +4,7 @@ C++17 ile FIFO, LRU, Optimal ve Clock algoritmalarını aynı sayfa referans diz
 
 ## Güncel durum — 10 Kasım 2026
 
-**Bu sürüm:** InputParser, ortak PageReplacer arayüzü, Simulator yöneticisi, modüler FIFO ve OPT. Parser/FIFO (#1, #6), derleme düzeltmesi (#12), belgeler (#14) ve ortak yapı (#13) önceki çalışmaları içerir. Melikenur'un header çalışmasının geçmişi (#11) ortak yapıya dahil edildi.
+**Bu sürüm:** InputParser, ortak PageReplacer arayüzü, Simulator yöneticisi, modüler FIFO, OPT ve Clock. Parser/FIFO (#1, #6), derleme düzeltmesi (#12), belgeler (#14) ve ortak yapı (#13) önceki çalışmaları içerir. Melikenur'un header çalışmasının geçmişi (#11) ortak yapıya dahil edildi.
 
 | Bölüm | Durum |
 |---|---|
@@ -13,7 +13,7 @@ C++17 ile FIFO, LRU, Optimal ve Clock algoritmalarını aynı sayfa referans diz
 | Ortak Simulator ve modüler FIFO | PR #13 birleşti; ana dalda çalışıyor ve test edildi. |
 | Ortak header iskeleti | PR #11'in geçmişi PR #13 ile korundu; PR #11 GitHub'da birleşmiş durumda. |
 | Optimal | Ortak simülatöre bağlı; CLI'da `opt` ile seçilebilir (#10). |
-| Clock | `feature/clock` dalında bağımsız prototip var; ortak programa bağlı değil. |
+| Clock | Bu çalışma sürümünde ortak arayüz ve Simulator üzerinden `clock` seçimiyle çalışıyor; henüz main'e gönderilmedi. |
 | LRU | İncelenen uzak dallarda uygulama bulunmadı; görev #7 açık. |
 | Dört algoritma karşılaştırması, grafikler ve final raporu | Henüz tamamlanmadı. |
 
@@ -48,10 +48,10 @@ Windows PowerShell'de çalıştırma:
 Make kullanmadan derleme:
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp src/input_parser.cpp src/fifo.cpp src/simulator.cpp src/optimal.cpp -o simulator
+g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp src/input_parser.cpp src/fifo.cpp src/simulator.cpp src/optimal.cpp src/clock.cpp -o simulator
 ```
 
-Kullanım: `simulator [dosya] [çerçeve_sayısı] [fifo|opt]`. Varsayılan dosya `data/input.txt`, çerçeve sayısı **3**, algoritma **fifo** değerindedir.
+Kullanım: `simulator [dosya] [çerçeve_sayısı] [fifo|opt|clock]`. Varsayılan dosya `data/input.txt`, çerçeve sayısı **3**, algoritma **fifo** değerindedir.
 
 ## Testler ve çerçeve seçimi
 
@@ -65,9 +65,11 @@ make test
 ./simulator data/input.txt 3 opt
 ./simulator data/input.txt 4 opt
 ./simulator data/sample20.txt 3 opt
+./simulator data/input.txt 3 clock
+./simulator data/input.txt 4 clock
 ```
 
-Bu sürümde `main` parametreleri okur, `Simulator` çalışmayı ve adım çıktısını yönetir, seçilen algoritma sayfa değiştirme kararını verir. Çerçeve sayısı pozitif tam sayı olmalıdır. OPT, Belady dizisinde 3 ve 4 çerçeve için sırasıyla 7 ve 6, `data/sample20.txt` için 3 çerçevede 9 sayfa hatası verir. LRU ve Clock henüz bağlı değildir.
+Bu sürümde `main` parametreleri okur, `Simulator` çalışmayı ve adım çıktısını yönetir, seçilen algoritma sayfa değiştirme kararını verir. Çerçeve sayısı pozitif tam sayı olmalıdır. OPT, Belady dizisinde 3 ve 4 çerçeve için sırasıyla 7 ve 6, `data/sample20.txt` için 3 çerçevede 9 sayfa hatası verir. Clock da ortak yöneticiye bağlıdır; LRU henüz bağlı değildir.
 
 ## Girdi ve beklenen sonuçlar
 
@@ -115,3 +117,9 @@ Ana dalda tek bellek modeli `Frame`, algoritmaların tabanı `PageReplacer`, yö
 - Teknik raporu, akış şemalarını ve canlı demo hazırlığını tamamlamak.
 
 [Analiz](docs/ANALYSIS.md), [haftalık hedefler ve görev dağılımı](docs/SCHEDULE.md).
+
+## Clock bağlantısının doğrulanması
+
+`ClockReplacer` ortak `Frame` ve sayaçları kullanır; kendine ait `main()` veya ikinci bir çıktı döngüsü yoktur. Hit sırasında referans biti 1 yapılır; tahliyede 1 bitleri temizlenir, ilk 0 bitli çerçeve seçilir ve ibre ilerletilir.
+
+`make test`, mevcut FIFO/OPT testlerine ek olarak tek çerçeve, ikinci şans, tüm bitlerin temizlenmesi, ibrenin dönmesi, negatif sayfa ve geçersiz kapasite durumlarını kontrol eder. Clock, 21.844 küçük dizi/kapasite kombinasyonunda bağımsız ikinci şans kuyruğuyla karşılaştırılır. Bağımsız prototipin 10 referanslık örneği 7 fault / 3 hit verir. Bu doğrulama dört algoritmanın tamamlandığı anlamına gelmez; LRU ve toplu karşılaştırma ayrı görevlerdir.
