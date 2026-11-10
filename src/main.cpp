@@ -1,5 +1,6 @@
 #include "input_parser.h"
 #include "fifo.h"
+#include "optimal.h"
 #include "simulator.h"
 #include <charconv>
 #include <exception>
@@ -8,7 +9,7 @@
 
 int main(int argc, char* argv[]) {
     try {
-        if (argc > 4) throw std::invalid_argument("Kullanim: simulator [girdi_dosyasi] [cerceve_sayisi] [fifo]");
+        if (argc > 4) throw std::invalid_argument("Kullanim: simulator [girdi_dosyasi] [cerceve_sayisi] [fifo|opt]");
         const std::string inputFile = argc > 1 ? argv[1] : "data/input.txt";
         int frameCount = 3;
         if (argc > 2) {
@@ -18,13 +19,18 @@ int main(int argc, char* argv[]) {
                 throw std::invalid_argument("Cerceve sayisi pozitif tam sayi olmali.");
         }
         const std::string algorithm = argc > 3 ? argv[3] : "fifo";
-        if (algorithm != "fifo")
-            throw std::invalid_argument("Su anda yalnizca FIFO bagli; diger algoritmalar henuz entegre edilmedi.");
+        if (algorithm != "fifo" && algorithm != "opt")
+            throw std::invalid_argument("Gecersiz algoritma. Secenekler: fifo, opt.");
         const auto references = InputParser::parseFile(inputFile);
         std::cout << "Basariyla okunan sayfa adedi: " << references.size() << '\n';
-        FIFOReplacer fifo(frameCount);
         Simulator simulation(references);
-        simulation.run(fifo, std::cout);
+        if (algorithm == "opt") {
+            OptimalReplacer optimal(references, frameCount);
+            simulation.run(optimal, std::cout);
+        } else {
+            FIFOReplacer fifo(frameCount);
+            simulation.run(fifo, std::cout);
+        }
     } catch (const std::exception& error) {
         std::cerr << "Hata: " << error.what() << '\n';
         return 1;

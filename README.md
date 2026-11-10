@@ -4,7 +4,7 @@ C++17 ile FIFO, LRU, Optimal ve Clock algoritmalarını aynı sayfa referans diz
 
 ## Güncel durum — 10 Kasım 2026
 
-**Ana dalda (`main`) çalışan sürüm:** InputParser, ortak PageReplacer arayüzü, Simulator yöneticisi ve modüler FIFO. Parser/FIFO (#1, #6), derleme düzeltmesi (#12), belgeler (#14) ve ortak yapı (#13) birleştirildi. Melikenur'un header çalışmasının geçmişi (#11) ortak yapıya dahil edildi.
+**Bu sürüm:** InputParser, ortak PageReplacer arayüzü, Simulator yöneticisi, modüler FIFO ve OPT. Parser/FIFO (#1, #6), derleme düzeltmesi (#12), belgeler (#14) ve ortak yapı (#13) önceki çalışmaları içerir. Melikenur'un header çalışmasının geçmişi (#11) ortak yapıya dahil edildi.
 
 | Bölüm | Durum |
 |---|---|
@@ -12,12 +12,12 @@ C++17 ile FIFO, LRU, Optimal ve Clock algoritmalarını aynı sayfa referans diz
 | FIFO | Ana dalda; varsayılan 3 çerçeve, değiştirilebilir çerçeve sayısı, adım çıktısı ve hit/fault özeti mevcut. |
 | Ortak Simulator ve modüler FIFO | PR #13 birleşti; ana dalda çalışıyor ve test edildi. |
 | Ortak header iskeleti | PR #11'in geçmişi PR #13 ile korundu; PR #11 GitHub'da birleşmiş durumda. |
-| Optimal | PR #10 açık; kendi testleri geçti, ana programa bağlı değil. |
+| Optimal | Ortak simülatöre bağlı; CLI'da `opt` ile seçilebilir (#10). |
 | Clock | `feature/clock` dalında bağımsız prototip var; ortak programa bağlı değil. |
 | LRU | İncelenen uzak dallarda uygulama bulunmadı; görev #7 açık. |
 | Dört algoritma karşılaştırması, grafikler ve final raporu | Henüz tamamlanmadı. |
 
-Aşağıdaki komutlar güncel ana dal içindir. Takvimde bir haftanın geçmiş olması, o işin tamamlandığını göstermez.
+Aşağıdaki komutlar bu sürüm içindir. Takvimde bir haftanın geçmiş olması, o işin tamamlandığını göstermez.
 
 ## Amaç
 
@@ -29,7 +29,7 @@ Bellek doluyken hangi sayfanın çıkarılacağına karar veren yöntemlerin pag
 - GNU Make; Makefile'daki `rm` komutu için POSIX araçları. Windows'ta MSYS2 kullanılabilir.
 - Komutları depo kökünde çalıştırın. Derleyici çalışma zamanı kütüphaneleri de PATH üzerinde bulunmalıdır.
 
-## Ana dalı derleme ve çalıştırma
+## Derleme ve çalıştırma
 
 ```bash
 make clean
@@ -45,13 +45,13 @@ Windows PowerShell'de çalıştırma:
 .\simulator.exe data/sample20.txt
 ```
 
-Ana dal için Make kullanmadan derleme:
+Make kullanmadan derleme:
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp src/input_parser.cpp src/fifo.cpp src/simulator.cpp -o simulator
+g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp src/input_parser.cpp src/fifo.cpp src/simulator.cpp src/optimal.cpp -o simulator
 ```
 
-Kullanım: `simulator [dosya] [çerçeve_sayısı] [fifo]`. Varsayılan dosya `data/input.txt`, çerçeve sayısı **3**, algoritma **fifo** değerindedir.
+Kullanım: `simulator [dosya] [çerçeve_sayısı] [fifo|opt]`. Varsayılan dosya `data/input.txt`, çerçeve sayısı **3**, algoritma **fifo** değerindedir.
 
 ## Testler ve çerçeve seçimi
 
@@ -62,9 +62,12 @@ make clean
 make test
 ./simulator data/input.txt 3 fifo
 ./simulator data/input.txt 4 fifo
+./simulator data/input.txt 3 opt
+./simulator data/input.txt 4 opt
+./simulator data/sample20.txt 3 opt
 ```
 
-Bu sürümde `main` parametreleri okur, `Simulator` çalışmayı yönetir, `FIFOReplacer` sayfa değiştirme kararını verir. Çerçeve sayısı pozitif tam sayı olmalıdır. Şimdilik yalnızca `fifo` seçilebilir; LRU, Optimal ve Clock seçimi hazır değildir.
+Bu sürümde `main` parametreleri okur, `Simulator` çalışmayı ve adım çıktısını yönetir, seçilen algoritma sayfa değiştirme kararını verir. Çerçeve sayısı pozitif tam sayı olmalıdır. OPT, Belady dizisinde 3 ve 4 çerçeve için sırasıyla 7 ve 6, `data/sample20.txt` için 3 çerçevede 9 sayfa hatası verir. LRU ve Clock henüz bağlı değildir.
 
 ## Girdi ve beklenen sonuçlar
 
