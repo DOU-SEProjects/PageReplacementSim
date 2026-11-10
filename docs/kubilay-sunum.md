@@ -1,8 +1,7 @@
 # Kubilay — sunum notu
 
 ## Kısa anlatım
-
-Merhaba, ben Kubilay. Projede girdi işleme modülünü ve Optimal sayfa değiştirme algoritmasını geliştirdim.
+Projede girdi işleme modülünü ve Optimal sayfa değiştirme algoritmasını geliştirdim.
 
 Önce `InputParser` modülünü yazdım. Bu modül metin dosyasındaki sayfa numaralarını okuyor. Boşluk ve virgülle ayrılmış girdileri işliyor. Negatif sayı, geçersiz karakter, sayı taşması, boş dosya ve bulunamayan dosya gibi durumlarda hata veriyor. Böylece algoritmalar aynı, doğrulanmış referans dizisini kullanabiliyor.
 
