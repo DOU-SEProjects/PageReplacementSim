@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <string>
+#include <stdexcept>
 
 // Bellekteki her bir fiziksel çerçeveyi (frame) temsil eden yapı
 struct Frame {
@@ -23,6 +24,9 @@ protected:
 
 public:
     PageReplacer(int frames) : frame_count(frames), page_faults(0), page_hits(0) {
+        if (frames <= 0) {
+            throw std::invalid_argument("Cerceve sayisi pozitif olmali.");
+        }
         this->frames.resize(frames);
     }
     virtual ~PageReplacer() = default;
@@ -32,6 +36,7 @@ public:
 
     int get_page_faults() const { return page_faults; }
     int get_page_hits() const { return page_hits; }
+    const std::vector<Frame>& get_frames() const { return frames; }
 };
 
 #endif // PAGE_REPLACEMENT_H

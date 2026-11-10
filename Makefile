@@ -1,13 +1,21 @@
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Iinclude
 TARGET = simulator
-SRCS = src/main.cpp src/input_parser.cpp
+SRCS = src/main.cpp src/input_parser.cpp src/fifo.cpp src/simulator.cpp
 OBJS = $(SRCS:.cpp=.o)
+DEPS = $(OBJS:.o=.d)
 all: $(TARGET)
 $(TARGET): $(OBJS)
 	$(CXX) $(CXXFLAGS) -o $(TARGET) $(OBJS)
 %.o: %.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
+-include $(DEPS)
 clean:
-	rm -f $(OBJS) $(TARGET)
-.PHONY: all clean
+	rm -f $(OBJS) $(DEPS) $(TARGET) $(TARGET).exe build/interface_tests.exe build/simulator_tests.exe
+test: all
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) tests/interface_test.cpp -o build/interface_tests.exe
+	./build/interface_tests.exe
+	$(CXX) $(CXXFLAGS) tests/simulator_test.cpp src/fifo.cpp src/simulator.cpp src/input_parser.cpp -o build/simulator_tests.exe
+	./build/simulator_tests.exe
+.PHONY: all clean test

@@ -1,5 +1,7 @@
 ## 📅 10 Haftalık Proje Takvimi ve Yol Haritası
 
+Bu liste başlangıçta belirlenen hedef takvimdir; tamamlanma kaydı değildir. Güncel uygulama durumu README'de, kişi bazlı işler GitHub Issues üzerinde izlenir. Ana dal ile açık PR kapsamları ayrı izlenir. Ortak yapı PR #13 ile ana dala alındı; FIFO dinamik çerçeve seçimi ve ortak testler artık main'de. Diğer algoritmaların bağlantıları henüz tamamlanmadı. 11 Kasım ara sunumu için çalışan çekirdek, modül entegrasyonu, temel metrikler ve bireysel Git katkısı gösterilecektir; dört algoritmanın birlikte çalıştığı henüz iddia edilmez.
+
 - **1. Hafta (14 Eylül - 20 Eylül): Grup Oluşumu, Konu Seçimi ve Repo Kurulumu**
   - 4 kişilik ekibin kurulması ve BİM 361 Sayfa Değiştirme Simülatörü konusunun belirlenmesi.
   - Ortak GitHub reposunun açılması ve branch kurallarının netleştirilmesi.
@@ -25,8 +27,7 @@
   - LRU, Clock ve Optimal modüllerinin çekirdek kodlama çalışmalarının devam ettirilmesi.
   - Sprint 1 ara kontrolü için kod deposu ve dokümantasyonun derlenmesi.
 
-- **6. Hafta (19 Ekim - 25 Ekim): 1. Ara Değerlendirme (Sprint 1) ve Entegrasyon Başlangıcı**
-  - Sprint 1 tesliminin yapılması: Çalışan Git reposu, README, InputParser, tamamlanan FIFO PoC ve devam eden modüllerin sunulması.
+- **6. Hafta (19 Ekim - 25 Ekim): Entegrasyon Başlangıcı**
   - LRU ve Clock algoritmalarının `PageReplacer` çekirdeğine bağlanması ve ilk ortak çalışma denemeleri.
   - Modüller arası veri aktarım uyumunun kontrol edilmesi.
 
@@ -48,9 +49,9 @@
 - **10. Hafta (16 Kasım - 22 Kasım): Final Proje Teslimi ve Canlı Kod Demosu**
   - Git deposunun nihai sürümünün (tüm kaynak kodlar, test dosyaları ve teknik rapor) teslim edilmesi.
   - Simülatörün hoca karşısında canlı olarak derlenip farklı parametrelerle çalıştırılması (canlı terminal demosu).
- - Algoritma tasarımları, karşılaştırma metrikleri ve elde edilen sonuçlara dair soruların yanıtlanması.
+  - Algoritma tasarımları, karşılaştırma metrikleri ve elde edilen sonuçlara dair soruların yanıtlanması.
 
-</details>
+
 
 ---
 
