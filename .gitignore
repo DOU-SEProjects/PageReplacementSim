@@ -4,6 +4,7 @@ bin/
 simulator
 *.o
 *.out
+*.exe
 
 # Editör ve İşletim Sistemi Artıkları
 .vscode/
