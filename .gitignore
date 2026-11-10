@@ -1,0 +1,14 @@
+# Derleme ve İkili (Binary) Çıktılar
+build/
+bin/
+simulator
+*.o
+*.out
+
+# Editör ve İşletim Sistemi Artıkları
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
