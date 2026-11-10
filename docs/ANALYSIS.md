@@ -22,13 +22,13 @@ Bu doküman hedef gereksinimleri ve algoritmaların teorik arka planını içeri
 
 ## 2. Mimari Akış ve Bileşen Hiyerarşisi
 
-Aşağıdaki çizim hedef mimariyi gösterir. Ana dalda parser + FIFO prototipi vardır; ortak yönetici PR #13 kapsamında hazırlanmış fakat henüz birleştirilmemiştir:
+Ortak yönetici PR #13 ile ana dala alındı. Ana dalda InputParser → Simulator → FIFOReplacer akışı çalışır. Aşağıdaki çizimde LRU, Optimal, Clock ve grafik/rapor bağlantıları hedef kapsamı gösterir; henüz ortak programa dahil değildir:
 
 ```text
 [ data/input.txt ]
         │
         ▼
-[ InputParser / main.cpp ]  ── (Sayfa referans dizisi vektöre aktarılır)
+[ main → InputParser → Simulator ]  ── (Sayfa referans dizisi sırayla işlenir)
         │
         ▼
 ┌────────────────────────────────────────────────────────┐
@@ -94,4 +94,4 @@ Teorik başvuru: [OSTEP, Beyond Physical Memory: Policies](https://pages.cs.wisc
 
 * Ortak veri yapısı (`Frame`) ve arayüz sınıfı (`PageReplacer`) `include/page_replacement.h` altında tanımlandı.
 * Belady anomalisini tetikleyen 12 elemanlı referans dizisi (`data/input.txt`) hazırlandı.
-* Ana dalda parser ve 3 çerçeveli FIFO birleştirildi; gerçek GNU Make ile temiz derleme ve iki örnek girdi doğrulandı. PR #13, ortak yönetici ve dinamik FIFO çerçeve seçimini içerir; bu özellikler henüz main içinde değildir.
+* Ana dalda parser, ortak yönetici ve modüler FIFO çalışır. GNU Make ile temiz derleme ve testler geçti. Varsayılan çerçeve sayısı 3'tür; komut satırından değiştirilebilir. Belady dizisinde 3 çerçevede 9, 4 çerçevede 10 fault doğrulandı.

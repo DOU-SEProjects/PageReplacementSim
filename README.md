@@ -4,20 +4,20 @@ C++17 ile FIFO, LRU, Optimal ve Clock algoritmalarını aynı sayfa referans diz
 
 ## Güncel durum — 10 Kasım 2026
 
-**Ana dalda (`main`) çalışan sürüm:** Kubilay'ın `InputParser` modülü ve Ahmet Efe'nin 3 çerçeveli FIFO prototipi. Parser ve FIFO PR'ları (#1, #6), derleme/Windows çıktı filtreleme düzeltmesi (#12) birleştirildi.
+**Ana dalda (`main`) çalışan sürüm:** InputParser, ortak PageReplacer arayüzü, Simulator yöneticisi ve modüler FIFO. Parser/FIFO (#1, #6), derleme düzeltmesi (#12), belgeler (#14) ve ortak yapı (#13) birleştirildi. Melikenur'un header çalışmasının geçmişi (#11) ortak yapıya dahil edildi.
 
 | Bölüm | Durum |
 |---|---|
 | Girdi okuma ve doğrulama | Ana dalda çalışıyor. |
-| FIFO | Ana dalda; sabit 3 çerçeve, adım çıktısı ve toplam fault mevcut. |
-| Ortak Simulator ve modüler FIFO | PR #13'te hazır/test edildi; henüz ana dala alınmadı. |
-| Ortak header iskeleti | Melikenur'un PR #11'i açık; PR #13 bu çalışmanın geçmişini ve uyarlamasını içeriyor. |
+| FIFO | Ana dalda; varsayılan 3 çerçeve, değiştirilebilir çerçeve sayısı, adım çıktısı ve hit/fault özeti mevcut. |
+| Ortak Simulator ve modüler FIFO | PR #13 birleşti; ana dalda çalışıyor ve test edildi. |
+| Ortak header iskeleti | PR #11'in geçmişi PR #13 ile korundu; PR #11 GitHub'da birleşmiş durumda. |
 | Optimal | PR #10 açık; kendi testleri geçti, ana programa bağlı değil. |
 | Clock | `feature/clock` dalında bağımsız prototip var; ortak programa bağlı değil. |
 | LRU | İncelenen uzak dallarda uygulama bulunmadı; görev #7 açık. |
 | Dört algoritma karşılaştırması, grafikler ve final raporu | Henüz tamamlanmadı. |
 
-PR #13 açık kaldığı sürece aşağıdaki ana dal ve PR #13 komutları birbirinin yerine kullanılmamalıdır. Takvimde bir haftanın geçmiş olması, o işin tamamlandığını göstermez.
+Aşağıdaki komutlar güncel ana dal içindir. Takvimde bir haftanın geçmiş olması, o işin tamamlandığını göstermez.
 
 ## Amaç
 
@@ -48,14 +48,14 @@ Windows PowerShell'de çalıştırma:
 Ana dal için Make kullanmadan derleme:
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp src/input_parser.cpp -o simulator
+g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp src/input_parser.cpp src/fifo.cpp src/simulator.cpp -o simulator
 ```
 
-Ana dal yalnızca isteğe bağlı dosya yolunu alır. Çerçeve sayısı **3** olarak sabittir; algoritma FIFO'dur.
+Kullanım: `simulator [dosya] [çerçeve_sayısı] [fifo]`. Varsayılan dosya `data/input.txt`, çerçeve sayısı **3**, algoritma **fifo** değerindedir.
 
-## PR #13 sürümünün kullanımı — henüz main'de değil
+## Testler ve çerçeve seçimi
 
-Bu komutlar yalnızca `codex/ortak-simulator-yapisi` dalında veya PR #13 birleştirildikten sonra geçerlidir:
+Ortak yapı PR #13 ile ana dala alındı. Testleri ve farklı çerçeve sayılarını şu şekilde çalıştırabilirsiniz:
 
 ```bash
 make clean
@@ -66,12 +66,6 @@ make test
 
 Bu sürümde `main` parametreleri okur, `Simulator` çalışmayı yönetir, `FIFOReplacer` sayfa değiştirme kararını verir. Çerçeve sayısı pozitif tam sayı olmalıdır. Şimdilik yalnızca `fifo` seçilebilir; LRU, Optimal ve Clock seçimi hazır değildir.
 
-PR #13 için doğrudan derleme:
-
-```bash
-g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp src/input_parser.cpp src/fifo.cpp src/simulator.cpp -o simulator
-```
-
 ## Girdi ve beklenen sonuçlar
 
 Girdi, boşluk, sekme, yeni satır veya virgülle ayrılmış negatif olmayan `int` sayfa numaralarıdır. Boş girdi, negatif sayılar, geçersiz karakterler, sayı taşması ve açılamayan dosya hata üretir.
@@ -81,7 +75,7 @@ Girdi, boşluk, sekme, yeni satır veya virgülle ayrılmış negatif olmayan `i
 | `data/input.txt` | 12 — Belady dizisi | 9 / 3 |
 | `data/sample20.txt` | 20 — ikinci örnek | 15 / 5 |
 
-Ana dalda yalnızca toplam fault yazdırılır; tabloda hit değeri toplam referans eksi fault olarak hesaplanır. PR #13 toplam hit değerini de yazdırır.
+Ana dal toplam hit ve fault değerlerini ayrı yazdırır. Her erişim bu sayaçlardan yalnızca birini artırır.
 
 Belady girdisi:
 
@@ -95,22 +89,23 @@ Ana dal çıktısından kesit (`...` ara adımları temsil eder):
 Basariyla okunan sayfa adedi: 12
 [Adım 1] Gelen: 1 | Çerçeveler: [1, -, -] | Durum: FAULT
 ...
+Toplam sayfa isabeti: 3
 Toplam sayfa hatası: 9
 ```
 
-FIFO için 4 çerçevede 10 fault / 2 hit sonucu PR #13 testlerinde doğrulandı. Ana dalda çerçeve sayısı değiştirilemediğinden bu deney henüz ana dalın komut satırından gösterilemez.
+FIFO için 4 çerçevede 10 fault / 2 hit sonucu testlerle doğrulandı; ana dalda `./simulator data/input.txt 4 fifo` komutuyla gösterilebilir.
 
 ## Mimari ve veri yapıları
 
-Ortak algoritma arayüzünün gerçek isimleri `access_page(page_id)`, `get_page_faults()` ve `get_page_hits()` şeklindedir. Optimal bu arayüzü kullanır. FIFO ana dalda henüz `main.cpp` içindedir; PR #13'te arayüze taşınmıştır.
+Ortak algoritma arayüzünün gerçek isimleri `access_page(page_id)`, `get_page_faults()` ve `get_page_hits()` şeklindedir. Optimal bu arayüzü kullanır. FIFO ana dalda `src/fifo.cpp` içindedir ve bu arayüzü kullanır.
 
 FIFO'nun mevcut uygulaması dizi ve dairesel kurban indisi kullanır; `std::queue` kullanmaz. LRU için liste/hash veya zaman damgası yaklaşımı uygulama sahibi tarafından netleştirilecektir. Optimal gelecekteki referansları tarar; Clock dairesel indis ve referans biti kullanır.
 
-PR #13'te tek bellek modeli `Frame`, algoritmaların tabanı `PageReplacer`, yönetici `Simulator` olarak ayrılmıştır. Bu düzenin ana dala alındığı henüz varsayılmamalıdır.
+Ana dalda tek bellek modeli `Frame`, algoritmaların tabanı `PageReplacer`, yönetici `Simulator` olarak ayrılmıştır.
 
 ## Deneyler ve kalan işler
 
-- FIFO'nun 3 ve 4 çerçevedeki Belady sonuçlarını tek demo içinde göstermek.
+- Doğrulanan FIFO 3/4 çerçeve sonuçlarını canlı demo senaryosuna dahil etmek.
 - Dört algoritmayı aynı girdi ve çerçeve sayısıyla, her biri boş bellekten başlayarak çalıştırmak.
 - Hit/fault sayıları ve oranlarını karşılaştırmak.
 - 1–7 çerçeve deneylerini yapıp sonuçları tablo ve grafiklerle raporlamak.

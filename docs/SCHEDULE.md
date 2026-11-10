@@ -1,6 +1,6 @@
 ## 📅 10 Haftalık Proje Takvimi ve Yol Haritası
 
-Bu liste başlangıçta belirlenen hedef takvimdir; tamamlanma kaydı değildir. 10 Kasım 2026 gerçekleşen durum: [TASK_STATUS.md](TASK_STATUS.md). Ana dal ile açık PR kapsamları ayrı izlenir. 11 Kasım ara sunumu için çalışan çekirdek, modül entegrasyonu, temel metrikler ve bireysel Git katkısı gösterilecektir; dört algoritmanın birlikte çalıştığı henüz iddia edilmez.
+Bu liste başlangıçta belirlenen hedef takvimdir; tamamlanma kaydı değildir. 10 Kasım 2026 gerçekleşen durum: [TASK_STATUS.md](TASK_STATUS.md). Ana dal ile açık PR kapsamları ayrı izlenir. Ortak yapı PR #13 ile ana dala alındı; FIFO dinamik çerçeve seçimi ve ortak testler artık main'de. Diğer algoritmaların bağlantıları henüz tamamlanmadı. 11 Kasım ara sunumu için çalışan çekirdek, modül entegrasyonu, temel metrikler ve bireysel Git katkısı gösterilecektir; dört algoritmanın birlikte çalıştığı henüz iddia edilmez.
 
 - **1. Hafta (14 Eylül - 20 Eylül): Grup Oluşumu, Konu Seçimi ve Repo Kurulumu**
   - 4 kişilik ekibin kurulması ve BİM 361 Sayfa Değiştirme Simülatörü konusunun belirlenmesi.
