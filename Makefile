@@ -22,4 +22,6 @@ test: all
 	./build/optimal_tests.exe
 	$(CXX) $(CXXFLAGS) tests/clock_test.cpp src/clock.cpp src/simulator.cpp -o build/clock_tests.exe
 	./build/clock_tests.exe
+    $(CXX) $(CXXFLAGS) tests/lru_test.cpp src/lru.cpp src/simulator.cpp -o build/lru_tests.exe
+	./build/lru_tests.exe
 .PHONY: all clean test
