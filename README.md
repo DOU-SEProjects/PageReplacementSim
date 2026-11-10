@@ -111,4 +111,4 @@ Ana dalda tek bellek modeli `Frame`, algoritmaların tabanı `PageReplacer`, yö
 - 1–7 çerçeve deneylerini yapıp sonuçları tablo ve grafiklerle raporlamak.
 - Teknik raporu, akış şemalarını ve canlı demo hazırlığını tamamlamak.
 
-[Analiz](docs/ANALYSIS.md), [haftalık hedefler](docs/SCHEDULE.md), [görevlerin gerçekleşen durumu](docs/TASK_STATUS.md).
+[Analiz](docs/ANALYSIS.md), [haftalık hedefler ve görev dağılımı](docs/SCHEDULE.md).

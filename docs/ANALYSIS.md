@@ -1,6 +1,6 @@
 # Gereksinim Analizi ve Algoritma Notları
 
-Bu doküman hedef gereksinimleri ve algoritmaların teorik arka planını içerir. Gereksinimlerin listelenmesi, hepsinin uygulandığı anlamına gelmez. 10 Kasım 2026 gerçekleşen durum için TASK_STATUS.md dosyasına bakın.
+Bu doküman hedef gereksinimleri ve algoritmaların teorik arka planını içerir. Gereksinimlerin listelenmesi, hepsinin uygulandığı anlamına gelmez. Güncel uygulama durumu README'de, kişi bazlı işler GitHub Issues üzerinde izlenir.
 
 ---
 
