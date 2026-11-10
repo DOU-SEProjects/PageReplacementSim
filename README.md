@@ -1,138 +1,125 @@
-# BIM 361 — Sanal Bellek Sayfa Değiştirme Simülatörü
-### Virtual Memory Page Replacement Simulator & Ampirik Başarım Analizi
+# BİM 361 — Sanal Bellek Sayfa Değiştirme Simülatörü
 
-> [!NOTE]
-> **Proje Durumu:** Bu depo şu anda **1. Ara Değerlendirme (Sprint 1)** aşamasındadır. Çekirdek girdi işleme modülü (`InputParser`) ve FIFO kavram kanıtı (PoC) tamamlanmıştır. Diğer algoritmaların entegrasyonu ve geliştirme süreci aktif olarak devam etmektedir.
+C++17 ile FIFO, LRU, Optimal ve Clock algoritmalarını aynı sayfa referans dizisi üzerinde karşılaştırmayı amaçlayan ders projesi.
 
----
+## Güncel durum — 10 Kasım 2026
 
-## 📌 1. Projenin Amacı ve Motivasyonu (Neyi, Neden Yapıyoruz?)
+**Bu sürüm:** InputParser, ortak PageReplacer arayüzü, Simulator yöneticisi, modüler FIFO, OPT ve Clock. Parser/FIFO (#1, #6), derleme düzeltmesi (#12), belgeler (#14) ve ortak yapı (#13) önceki çalışmaları içerir. Melikenur'un header çalışmasının geçmişi (#11) ortak yapıya dahil edildi.
 
-Modern işletim sistemlerinde fiziksel bellek (RAM) sınırlı bir kaynaktır; buna karşılık çalışan süreçlerin (process) ihtiyaç duyduğu adres alanı genellikle fiziksel bellek boyutunu aşar. İşletim sistemleri bu sorunu **Sanal Bellek (Virtual Memory)** ve **Sayfalama (Paging)** mimarisiyle çözer. Bir sürecin erişmek istediği mantıksal sayfa o an fiziksel çerçevelerde (page frames) bulunamadığında bir **Sayfa Hatası (Page Fault)** donanım kesmesi meydana gelir. Bu durumda işletim sistemi ikincil depolamadan (disk/SSD) ilgili sayfayı belleğe getirmek zorundadır.
+| Bölüm | Durum |
+|---|---|
+| Girdi okuma ve doğrulama | Ana dalda çalışıyor. |
+| FIFO | Ana dalda; varsayılan 3 çerçeve, değiştirilebilir çerçeve sayısı, adım çıktısı ve hit/fault özeti mevcut. |
+| Ortak Simulator ve modüler FIFO | PR #13 birleşti; ana dalda çalışıyor ve test edildi. |
+| Ortak header iskeleti | PR #11'in geçmişi PR #13 ile korundu; PR #11 GitHub'da birleşmiş durumda. |
+| Optimal | Ortak simülatöre bağlı; CLI'da `opt` ile seçilebilir (#10). |
+| Clock | Bu çalışma sürümünde ortak arayüz ve Simulator üzerinden `clock` seçimiyle çalışıyor; henüz main'e gönderilmedi. |
+| LRU | İncelenen uzak dallarda uygulama bulunmadı; görev #7 açık. |
+| Dört algoritma karşılaştırması, grafikler ve final raporu | Henüz tamamlanmadı. |
 
-Fiziksel bellek çerçeveleri tamamen doluysa, yeni sayfaya yer açabilmek için mevcut sayfalardan birinin bellekten tahliye edilmesi (eviction / page replacement) gerekir. İkincil depolamaya erişim, RAM erişimine kıyasla binlerce kat daha yavaş olduğundan, **hangi sayfanın kurban (victim) seçileceği kararı sistemin genel başarımını (throughput) ve işlemci verimliliğini doğrudan belirler.** Hatalı bir sayfa değiştirme stratejisi, sistemin sürekli sayfa takasıyla meşgul olduğu **Thrashing (Çırpınma)** durumuna yol açabilir.
+Aşağıdaki komutlar bu sürüm içindir. Takvimde bir haftanın geçmiş olması, o işin tamamlandığını göstermez.
 
----
+## Amaç
 
-## ✨ Kapsam ve Temel Özellikler
+Bellek doluyken hangi sayfanın çıkarılacağına karar veren yöntemlerin page fault ve hit sayılarını karşılaştırmak; FIFO üzerinde Belady anomalisini göstermek. Bu bir algoritma simülasyonudur; gerçek disk erişim süresi veya işletim sistemi başarımı ölçümü henüz yapılmaz.
 
-* **4 Temel Algoritma:** FIFO, LRU, Optimal (OPT) ve Clock (Second Chance) algoritmalarının modellenmesi hedeflenmektedir.
-* **Modüler ve OOP Mimari:** Tüm algoritmaların ortak bir soyut arayüzden (`PageReplacer`) türetileceği, genişletilebilir bir tasarım.
-* **Gelişmiş Girdi İşleme (I/O Parser):** Farklı ayraçları (boşluk, tab, yeni satır, virgül) destekleyen, hatalı girdi ve taşmaları denetleyen ayrıştırıcı modül tamamlanmıştır.
-* **Sprint 1 FIFO Doğrulaması:** 3 bellek çerçevesi üzerinde çalışan ilk FIFO çekirdeği ve adım adım konsol izleme (trace) motoru devrededir.
-* **Adil Karşılaştırma Ortamı:** Algoritmaların birebir aynı referans dizisi ve aynı çerçeve kapasitesi altında koşturulması planlanmaktadır.
-* **Belady Anomalisi Analizi:** FIFO üzerinde bellek çerçeve sayısı arttığında sayfa hatasının da artabildiği anomali durumu incelenecektir.
+## Gereksinimler
 
----
+- C++17 destekleyen `g++` veya `clang++`.
+- GNU Make; Makefile'daki `rm` komutu için POSIX araçları. Windows'ta MSYS2 kullanılabilir.
+- Komutları depo kökünde çalıştırın. Derleyici çalışma zamanı kütüphaneleri de PATH üzerinde bulunmalıdır.
 
-## 🧠 2. İncelenen Sayfa Değiştirme Algoritmaları
-
-| Algoritma | Etiket | Çalışma Mantığı |
-|---|---|---|
-| **FIFO** (First-In, First-Out) | Anomali Riski | Belleğe ilk yüklenen (en eski) sayfayı ilk kurban olarak seçer; kuyruk (queue) yapısıyla çalışır. Gerçeklenmesi en basit algoritmadır; çerçeve sayısı artırıldığında ortaya çıkabilen **Belady Anomalisi** bu algoritma üzerinde gözlemlenecektir. |
-| **LRU** (Least Recently Used) | Yığıt Özelliği | Zamansal yerellik (temporal locality) ilkesine dayanır; geçmişe bakar ve en uzun süredir erişilmemiş sayfayı tahliye eder. Yüksek başarım sunar ancak her erişimde güncelleme gerektirdiğinden donanımsal yükü incelenecektir. |
-| **Optimal** (OPT / Belady's Min) | Teorik Tavan | Geleceğe bakar; ilerleyen süreçte en uzun süre kullanılmayacak sayfayı kurban seçer. Geleceği bilmeyi gerektirdiğinden genel amaçlı sistemlerde uygulanamaz; diğer algoritmaların başarımını ölçmek için **teorik üst sınır (benchmark)** olarak kullanılır. |
-| **Clock** (Second Chance) | Pratik Standart | Dairesel bir liste ve sayfaların durumunu takip eden 1 bitlik referans biti (`R-bit`) kullanır. FIFO'nun sadeliği ile LRU'nun başarımını dengeler. Modern işletim sistemlerinde donanım desteğiyle en yaygın kullanılan mekanizmadır. |
-
----
-
-## ⚙️ 3. Sistem Gereksinimleri, Derleme ve Çalıştırma (Usage)
-
-Proje standart **C++17** özellikleri kullanılarak geliştirilmektedir.
-
-* **Derleyici:** `g++` (GCC 9+) veya `clang++`
-* **Otomasyon Aracı:** GNU `make` (v4.0+)
-
-### Derleme
-
-Makefile ile otomatik derleme (`simulator` ikili dosyasını üretir):
+## Derleme ve çalıştırma
 
 ```bash
+make clean
 make
-```
-
-Makefile olmadan doğrudan derleme komutu (mevcut kaynak dosyaları):
-
-```bash
-g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp src/input_parser.cpp -o simulator
-```
-
-### Çalıştırma
-
-Varsayılan girdi dosyası (`data/input.txt`) ile çalıştırma:
-
-```bash
 ./simulator
+./simulator data/sample20.txt
 ```
 
-İsteğe bağlı olarak harici dosya yolu belirterek çalıştırma:
+Windows PowerShell'de çalıştırma:
+
+```powershell
+.\simulator.exe
+.\simulator.exe data/sample20.txt
+```
+
+Make kullanmadan derleme:
 
 ```bash
-./simulator data/input.txt
+g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp src/input_parser.cpp src/fifo.cpp src/simulator.cpp src/optimal.cpp src/clock.cpp -o simulator
 ```
 
-> **Not:** `[dosya_yolu]` opsiyonel bir parametredir. Belirtilmezse varsayılan olarak `data/input.txt` okunur. Sprint 1 PoC aşamasında bellek çerçeve boyutu çekirdekte **3** olarak simüle edilmektedir.
+Kullanım: `simulator [dosya] [çerçeve_sayısı] [fifo|opt|clock]`. Varsayılan dosya `data/input.txt`, çerçeve sayısı **3**, algoritma **fifo** değerindedir.
 
----
+## Testler ve çerçeve seçimi
 
-## 📥 4. Girdi Formatı ve Doğrulanan Konsol Çıktısı (Sprint 1 PoC)
+Ortak yapı PR #13 ile ana dala alındı. Testleri ve farklı çerçeve sayılarını şu şekilde çalıştırabilirsiniz:
 
-Girdi dosyası (`data/input.txt`), sayfa numaralarını boşluk, sekme, yeni satır veya virgülle ayrılmış tam sayılar biçiminde içerir.
-
-Örnek girdi:
-
-```text
-7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1
+```bash
+make clean
+make test
+./simulator data/input.txt 3 fifo
+./simulator data/input.txt 4 fifo
+./simulator data/input.txt 3 opt
+./simulator data/input.txt 4 opt
+./simulator data/sample20.txt 3 opt
+./simulator data/input.txt 3 clock
+./simulator data/input.txt 4 clock
 ```
 
-Örnek konsol çıktısı:
+Bu sürümde `main` parametreleri okur, `Simulator` çalışmayı ve adım çıktısını yönetir, seçilen algoritma sayfa değiştirme kararını verir. Çerçeve sayısı pozitif tam sayı olmalıdır. OPT, Belady dizisinde 3 ve 4 çerçeve için sırasıyla 7 ve 6, `data/sample20.txt` için 3 çerçevede 9 sayfa hatası verir. Clock da ortak yöneticiye bağlıdır; LRU henüz bağlı değildir.
 
-```text
-=====================================================
- BIM 361 - Sayfa Degistirme Simulatoru (Sprint 1)
-=====================================================
-[+] Girdi dosyasi okundu: data/input.txt
-[+] Bellek cerceve sayisi: 3
+## Girdi ve beklenen sonuçlar
 
-Adim 01 | Gelen: 7 | Bellek: [ 7, -, -] | FAULT
-Adim 02 | Gelen: 0 | Bellek: [ 7, 0, -] | FAULT
-Adim 03 | Gelen: 1 | Bellek: [ 7, 0, 1] | FAULT
-Adim 04 | Gelen: 2 | Bellek: [ 2, 0, 1] | FAULT (7 cikarildi)
-Adim 05 | Gelen: 0 | Bellek: [ 2, 0, 1] | HIT
-Adim 06 | Gelen: 3 | Bellek: [ 2, 3, 1] | FAULT (0 cikarildi)
-...
------------------------------------------------------
-Simulasyon Tamamlandi.
-Toplam Sayfa Hatasi: 15 | Toplam Sayfa Isabeti: 5
-=====================================================
-```
+Girdi, boşluk, sekme, yeni satır veya virgülle ayrılmış negatif olmayan `int` sayfa numaralarıdır. Boş girdi, negatif sayılar, geçersiz karakterler, sayı taşması ve açılamayan dosya hata üretir.
 
----
-
-## 🏗️ 5. Mimari Tasarım ve Planlanan Veri Yapıları
-
-Tüm algoritmalar ortak bir soyut sınıftan (`PageReplacer`: `access(page)`, `faults()`, `hits()`) türetilecek şekilde tasarlanmıştır.
-
-| Algoritma | Modellenen Veri Yapısı | Mimari Karar / Gerçekleme Yaklaşımı |
+| Dosya | Referans sayısı | FIFO: 3 çerçevede fault / hit |
 |---|---|---|
-| **FIFO** | Kuyruk (`std::queue`) | Geliş sırasını izler; ilk yüklenen sayfayı doğrudan tahliye eder. |
-| **LRU** | Çift yönlü liste (`std::list`) + `std::unordered_map` | O(1) erişimle sayfayı başa taşır, kuyruktaki en eskiyi kurban seçer. |
-| **Optimal** | İleriye dönük referans dizisi tarayıcısı | Gelecekteki erişimleri tarayarak en geç gerekecek sayfayı belirler. |
-| **Clock** | Dairesel dizi + R-bit + saat ibresi | İbrenin gösterdiği sayfada biti 1 ise 0 yapar; 0 ise tahliye eder. |
+| `data/input.txt` | 12 — Belady dizisi | 9 / 3 |
+| `data/sample20.txt` | 20 — ikinci örnek | 15 / 5 |
 
----
+Ana dal toplam hit ve fault değerlerini ayrı yazdırır. Her erişim bu sayaçlardan yalnızca birini artırır.
 
-## 🔬 6. Planlanan Deneyler: Belady Anomalisi ve Parametrik Analiz
+Belady girdisi:
 
-### Deney 1 — Belady Anomalisi Doğrulaması
+```text
+1 2 3 4 1 2 5 1 2 3 4 5
+```
 
-Klasik referans dizisi (`1 2 3 4 1 2 5 1 2 3 4 5`) üzerinde 3 ve 4 çerçeve durumları kıyaslanacaktır:
+Ana dal çıktısından kesit (`...` ara adımları temsil eder):
 
-| Çerçeve Sayısı | FIFO Hata Sayısı | LRU Hata Sayısı | OPT Hata Sayısı | Teorik Değerlendirme |
-|---|---|---|---|---|
-| 3 Çerçeve | 9 | 10 | 7 | Standart başlangıç referans değeri |
-| 4 Çerçeve | 10 (Artış!) | 8 (Azalış) | 6 (Azalış) | FIFO'da Belady Anomalisi beklenir |
+```text
+Basariyla okunan sayfa adedi: 12
+[Adım 1] Gelen: 1 | Çerçeveler: [1, -, -] | Durum: FAULT
+...
+Toplam sayfa isabeti: 3
+Toplam sayfa hatası: 9
+```
 
-### Deney 2 — Parametrik Çerçeve Analizi
+FIFO için 4 çerçevede 10 fault / 2 hit sonucu testlerle doğrulandı; ana dalda `./simulator data/input.txt 4 fifo` komutuyla gösterilebilir.
 
-Çerçeve sayısı 1'den 7'ye kadar kademeli olarak artırılarak, dört algoritmanın ürettiği sayfa hatası sayıları ve isabet oranlarının başarım eğrileri karşılaştırılacaktır.
+## Mimari ve veri yapıları
+
+Ortak algoritma arayüzünün gerçek isimleri `access_page(page_id)`, `get_page_faults()` ve `get_page_hits()` şeklindedir. Optimal bu arayüzü kullanır. FIFO ana dalda `src/fifo.cpp` içindedir ve bu arayüzü kullanır.
+
+FIFO'nun mevcut uygulaması dizi ve dairesel kurban indisi kullanır; `std::queue` kullanmaz. LRU için liste/hash veya zaman damgası yaklaşımı uygulama sahibi tarafından netleştirilecektir. Optimal gelecekteki referansları tarar; Clock dairesel indis ve referans biti kullanır.
+
+Ana dalda tek bellek modeli `Frame`, algoritmaların tabanı `PageReplacer`, yönetici `Simulator` olarak ayrılmıştır.
+
+## Deneyler ve kalan işler
+
+- Doğrulanan FIFO 3/4 çerçeve sonuçlarını canlı demo senaryosuna dahil etmek.
+- Dört algoritmayı aynı girdi ve çerçeve sayısıyla, her biri boş bellekten başlayarak çalıştırmak.
+- Hit/fault sayıları ve oranlarını karşılaştırmak.
+- 1–7 çerçeve deneylerini yapıp sonuçları tablo ve grafiklerle raporlamak.
+- Teknik raporu, akış şemalarını ve canlı demo hazırlığını tamamlamak.
+
+[Analiz](docs/ANALYSIS.md), [haftalık hedefler ve görev dağılımı](docs/SCHEDULE.md).
+
+## Clock bağlantısının doğrulanması
+
+`ClockReplacer` ortak `Frame` ve sayaçları kullanır; kendine ait `main()` veya ikinci bir çıktı döngüsü yoktur. Hit sırasında referans biti 1 yapılır; tahliyede 1 bitleri temizlenir, ilk 0 bitli çerçeve seçilir ve ibre ilerletilir.
+
+`make test`, mevcut FIFO/OPT testlerine ek olarak tek çerçeve, ikinci şans, tüm bitlerin temizlenmesi, ibrenin dönmesi, negatif sayfa ve geçersiz kapasite durumlarını kontrol eder. Clock, 21.844 küçük dizi/kapasite kombinasyonunda bağımsız ikinci şans kuyruğuyla karşılaştırılır. Bağımsız prototipin 10 referanslık örneği 7 fault / 3 hit verir. Bu doğrulama dört algoritmanın tamamlandığı anlamına gelmez; LRU ve toplu karşılaştırma ayrı görevlerdir.

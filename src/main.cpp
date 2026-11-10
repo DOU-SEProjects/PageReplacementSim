@@ -1,38 +1,43 @@
+#include "input_parser.h"
+#include "fifo.h"
+#include "optimal.h"
+#include "clock.h"
+#include "simulator.h"
+#include <charconv>
+#include <exception>
 #include <iostream>
-#include <fstream>
-#include <vector>
 #include <string>
 
 int main(int argc, char* argv[]) {
-    std::cout << "========================================" << std::endl;
-    std::cout << "   BIM 361 - Sayfa Degistirme Simulatoru" << std::endl;
-    std::cout << "========================================" << std::endl;
-
-    std::string filename = "data/input.txt";
-    if (argc > 1) {
-        filename = argv[1];
-    }
-
-    std::ifstream file(filename);
-    if (!file.is_open()) {
-        std::cerr << "Hata: Girdi dosyasi acilamadi: " << filename << std::endl;
+    try {
+        if (argc > 4) throw std::invalid_argument("Kullanim: simulator [girdi_dosyasi] [cerceve_sayisi] [fifo|opt|clock]");
+        const std::string inputFile = argc > 1 ? argv[1] : "data/input.txt";
+        int frameCount = 3;
+        if (argc > 2) {
+            const std::string text = argv[2];
+            const auto parsed = std::from_chars(text.data(), text.data() + text.size(), frameCount);
+            if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size() || frameCount <= 0)
+                throw std::invalid_argument("Cerceve sayisi pozitif tam sayi olmali.");
+        }
+        const std::string algorithm = argc > 3 ? argv[3] : "fifo";
+        if (algorithm != "fifo" && algorithm != "opt" && algorithm != "clock")
+            throw std::invalid_argument("Gecersiz algoritma. Secenekler: fifo, opt, clock.");
+        const auto references = InputParser::parseFile(inputFile);
+        std::cout << "Basariyla okunan sayfa adedi: " << references.size() << '\n';
+        Simulator simulation(references);
+        if (algorithm == "opt") {
+            OptimalReplacer optimal(references, frameCount);
+            simulation.run(optimal, std::cout);
+        } else if (algorithm == "clock") {
+            ClockReplacer clock(frameCount);
+            simulation.run(clock, std::cout);
+        } else {
+            FIFOReplacer fifo(frameCount);
+            simulation.run(fifo, std::cout);
+        }
+    } catch (const std::exception& error) {
+        std::cerr << "Hata: " << error.what() << '\n';
         return 1;
     }
-
-    std::cout << "[INFO] Girdi dosyasi basariyla okundu: " << filename << std::endl;
-    std::cout << "[INFO] Referans Dizisi: ";
-    
-    int page;
-    std::vector<int> pages;
-    while (file >> page) {
-        pages.push_back(page);
-        std::cout << page << " ";
-    }
-    std::cout << std::endl;
-    file.close();
-
-    std::cout << "[INFO] Toplam sayfa talebi: " << pages.size() << std::endl;
-    std::cout << "[STATUS] Sprint 1 PoC ve Altyapi Hazir." << std::endl;
-
     return 0;
 }
