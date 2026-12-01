@@ -153,7 +153,8 @@
         <!-- Üst menü sekmeleri -->
         <Style x:Key="NavItem" TargetType="ListBoxItem">
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Focusable" Value="False" />
+            <!-- ListBoxItem yalnızca odak alabildiğinde tıklamayla seçilir; Focusable=False sekmeleri tıklanamaz yapar. -->
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
