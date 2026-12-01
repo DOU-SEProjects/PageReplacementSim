@@ -1,0 +1,79 @@
+<UserControl x:Class="PageReplacementSim.Gui.Views.AnalysisView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:PageReplacementSim.Gui"
+             xmlns:controls="clr-namespace:PageReplacementSim.Gui.Controls">
+    <Grid DataContext="{Binding Analysis}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" MinHeight="320" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <Border Width="22" Height="5" CornerRadius="2" Background="{x:Static local:Palette.Fifo}" Margin="0,0,5,0" />
+                        <TextBlock Text="FIFO" FontWeight="SemiBold" FontSize="13" Margin="0,0,14,0" />
+                        <Border Width="22" Height="5" CornerRadius="2" Background="{x:Static local:Palette.Lru}" Margin="0,0,5,0" />
+                        <TextBlock Text="LRU" FontWeight="SemiBold" FontSize="13" Margin="0,0,14,0" />
+                        <Border Width="22" Height="5" CornerRadius="2" Background="{x:Static local:Palette.Opt}" Margin="0,0,5,0" />
+                        <TextBlock Text="OPT" FontWeight="SemiBold" FontSize="13" Margin="0,0,14,0" />
+                        <Border Width="22" Height="5" CornerRadius="2" Background="{x:Static local:Palette.Clock}" Margin="0,0,5,0" />
+                        <TextBlock Text="CLOCK" FontWeight="SemiBold" FontSize="13" />
+                    </WrapPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="ÇERÇEVE SAYISI ARTINCA PAGE FAULT NASIL DEĞİŞİR?" Margin="0,0,0,2" />
+                        <TextBlock Style="{StaticResource Hint}" Text="Aynı dizi 1'den N'e kadar her çerçeve sayısıyla çalıştırıldı. Normalde bellek büyüdükçe fault azalır ya da aynı kalır. Kesikli çizgi: soldaki panelde seçili çerçeve sayısı." />
+                    </StackPanel>
+                </DockPanel>
+                <controls:FrameChart Data="{Binding Data}" Margin="0,8,0,0" />
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="440" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,14,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="FAULT TABLOSU (docs/algorithm_comparison.md ile aynı deney)" />
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <controls:FrameTable Data="{Binding Data}" />
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+                <StackPanel>
+                    <!-- Anomali var -->
+                    <StackPanel Visibility="{Binding HasAnomaly, Converter={StaticResource Vis}}">
+                        <Border Background="{x:Static local:Palette.FaultBg}" CornerRadius="8" Padding="10,6" Margin="0,0,0,10" HorizontalAlignment="Left">
+                            <TextBlock Text="⚠  BELADY ANOMALİSİ BULUNDU" Foreground="{x:Static local:Palette.Fault}" FontWeight="Bold" FontSize="14" />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding AnomalyLines}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <!-- Anomali yok -->
+                    <StackPanel Visibility="{Binding NoAnomaly, Converter={StaticResource Vis}}">
+                        <Border Background="{x:Static local:Palette.HitBg}" CornerRadius="8" Padding="10,6" Margin="0,0,0,10" HorizontalAlignment="Left">
+                            <TextBlock Text="✓  Bu dizide Belady anomalisi yok" Foreground="{x:Static local:Palette.Hit}" FontWeight="Bold" FontSize="14" />
+                        </Border>
+                        <TextBlock Style="{StaticResource Body}" Text="Anomaliyi görmek için Belady dizisini yükleyin." Margin="0,0,0,8" />
+                        <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Content="Belady dizisini yükle"
+                                Command="{Binding DataContext.LoadPresetCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="belady" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0"
+                               Text="Neden? LRU ve OPT birer 'yığın algoritması'dır: k çerçevedeki sayfalar her zaman k+1 çerçevedekilerin alt kümesidir, bu yüzden bellek büyüyünce fault artamaz. FIFO ve Clock bu garantiyi vermez." />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

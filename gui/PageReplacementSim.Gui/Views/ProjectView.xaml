@@ -1,0 +1,206 @@
+<UserControl x:Class="PageReplacementSim.Gui.Views.ProjectView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:PageReplacementSim.Gui">
+    <UserControl.Resources>
+        <Style x:Key="Node" TargetType="Border">
+            <Setter Property="Background" Value="{x:Static local:Palette.Card}" />
+            <Setter Property="BorderBrush" Value="{x:Static local:Palette.Faint}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="MinWidth" Value="420" />
+        </Style>
+        <Style x:Key="NodeTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="NodeText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="{x:Static local:Palette.Muted}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="DownArrow" TargetType="TextBlock">
+            <Setter Property="Text" Value="&#xE74B;" />
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Foreground" Value="{x:Static local:Palette.Faint}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,5" />
+        </Style>
+        <Style x:Key="AlgoNode" TargetType="Border">
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="10,10" />
+            <Setter Property="Margin" Value="5,0" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="470" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Mimari diyagramı -->
+        <Border Style="{StaticResource Card}" Margin="0,0,16,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="PROJE MİMARİSİ — C++17" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,16"
+                               Text="Girdi bir kez okunur ve doğrulanır; Simulator her sayfa erişimini seçilen algoritmaya iletir. Dört algoritma aynı PageReplacer arayüzünü uygular, bu yüzden Simulator hangisinin çalıştığını bilmek zorunda değildir." />
+
+                    <Border Style="{StaticResource Node}" Background="{x:Static local:Palette.Subtle}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource NodeTitle}" Text="data/input.txt" />
+                            <TextBlock Style="{StaticResource NodeText}" Text="1 2 3 4 1 2 5 …  (boşluk / virgül ile ayrılmış sayfa numaraları)" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource DownArrow}" />
+                    <Border Style="{StaticResource Node}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource NodeTitle}" Text="InputParser" />
+                            <TextBlock Style="{StaticResource NodeText}" Text="Ayrıştırma ve doğrulama: negatif sayı, harf, taşma, boş dosya → anlaşılır hata" />
+                            <TextBlock Style="{StaticResource NodeText}" Text="src/input_parser.cpp" FontFamily="Cascadia Mono, Consolas" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource DownArrow}" />
+                    <Border Style="{StaticResource Node}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource NodeTitle}" Text="Simulator" />
+                            <TextBlock Style="{StaticResource NodeText}" Text="Adım döngüsü: her sayfa için access_page() çağırır, çerçeveleri ve HIT/FAULT durumunu yazdırır" />
+                            <TextBlock Style="{StaticResource NodeText}" Text="src/simulator.cpp" FontFamily="Cascadia Mono, Consolas" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource DownArrow}" />
+                    <Border Style="{StaticResource Node}" BorderBrush="{x:Static local:Palette.Text}" BorderThickness="2">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource NodeTitle}" Text="PageReplacer  «ortak arayüz»" />
+                            <TextBlock Style="{StaticResource NodeText}" Text="access_page(page_id)  ·  frames  ·  page_faults  ·  page_hits" FontFamily="Cascadia Mono, Consolas" />
+                            <TextBlock Style="{StaticResource NodeText}" Text="include/page_replacement.h" FontFamily="Cascadia Mono, Consolas" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource DownArrow}" />
+
+                    <UniformGrid Columns="4" Margin="0,0,0,18">
+                        <Border Style="{StaticResource AlgoNode}" Background="{x:Static local:Palette.FifoLight}" BorderBrush="{x:Static local:Palette.Fifo}">
+                            <StackPanel>
+                                <TextBlock Text="FIFOReplacer" FontWeight="Bold" FontSize="14" Foreground="{x:Static local:Palette.Fifo}" HorizontalAlignment="Center" />
+                                <TextBlock Style="{StaticResource NodeText}" Text="döngüsel next_victim" />
+                                <TextBlock Style="{StaticResource NodeText}" Text="Ahmet Efe" FontWeight="SemiBold" Foreground="{x:Static local:Palette.Text}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource AlgoNode}" Background="{x:Static local:Palette.LruLight}" BorderBrush="{x:Static local:Palette.Lru}">
+                            <StackPanel>
+                                <TextBlock Text="LRUReplacer" FontWeight="Bold" FontSize="14" Foreground="{x:Static local:Palette.Lru}" HorizontalAlignment="Center" />
+                                <TextBlock Style="{StaticResource NodeText}" Text="last_used zaman damgası" />
+                                <TextBlock Style="{StaticResource NodeText}" Text="Melikenur" FontWeight="SemiBold" Foreground="{x:Static local:Palette.Text}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource AlgoNode}" Background="{x:Static local:Palette.OptLight}" BorderBrush="{x:Static local:Palette.Opt}">
+                            <StackPanel>
+                                <TextBlock Text="OptimalReplacer" FontWeight="Bold" FontSize="14" Foreground="{x:Static local:Palette.Opt}" HorizontalAlignment="Center" />
+                                <TextBlock Style="{StaticResource NodeText}" Text="tüm diziyi görür" />
+                                <TextBlock Style="{StaticResource NodeText}" Text="Kubilay" FontWeight="SemiBold" Foreground="{x:Static local:Palette.Text}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource AlgoNode}" Background="{x:Static local:Palette.ClockLight}" BorderBrush="{x:Static local:Palette.Clock}">
+                            <StackPanel>
+                                <TextBlock Text="ClockReplacer" FontWeight="Bold" FontSize="14" Foreground="{x:Static local:Palette.Clock}" HorizontalAlignment="Center" />
+                                <TextBlock Style="{StaticResource NodeText}" Text="ibre + referans biti" />
+                                <TextBlock Style="{StaticResource NodeText}" Text="Sudenur" FontWeight="SemiBold" Foreground="{x:Static local:Palette.Text}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Background="{x:Static local:Palette.Header}" CornerRadius="12" Padding="18,14">
+                        <StackPanel>
+                            <TextBlock Text="Ortak veri yapısı — her çerçeve" Foreground="#94A3B8" FontSize="12" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Foreground="#E2E8F0" FontFamily="Cascadia Mono, Consolas" FontSize="14" LineHeight="22" xml:space="preserve">struct Frame {
+    int  page_id;    // -1 ise boş çerçeve
+    bool reference;  // Clock: ikinci şans biti
+    int  last_used;  // LRU: son erişim zamanı
+};</TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Doğrulama -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" DataContext="{Binding Architecture}">
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="C++ PROGRAMIYLA CANLI DOĞRULAMA" />
+                        <TextBlock Style="{StaticResource Body}" Margin="0,0,0,10"
+                                   Text="Bu arayüz C++ sınıflarının birebir C# karşılıklarını kullanır. Aynı sonucu verdiğini göstermek için ekibin derlenmiş simulator.exe programını şu anki girdiyle dört algoritmada çalıştırıp her adımı karşılaştırır." />
+                        <TextBlock Text="{Binding ExeText}" Style="{StaticResource Hint}" FontFamily="Cascadia Mono, Consolas" Margin="0,0,0,12" />
+                        <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Padding="16,10" Command="{Binding ValidateCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock Text="C++ ile doğrula" FontSize="14" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource Body}" FontWeight="SemiBold" Margin="0,12,0,4"
+                                   Visibility="{Binding Status, Converter={StaticResource Vis}}" />
+                        <ItemsControl ItemsSource="{Binding Results}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{x:Static local:Palette.Ghost}" CornerRadius="8" Padding="10,8" Margin="0,4,0,0">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Icon}" Foreground="{Binding IconBrush}" FontWeight="Bold" FontSize="18" Width="24" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Algorithm}" Foreground="{Binding AlgorithmBrush}" FontWeight="Bold" Width="62" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Text}" Style="{StaticResource Hint}" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="C++ ↔ GÖRSELLEŞTİRİCİ EŞLEŞMESİ" />
+                        <Grid TextElement.FontSize="12.5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="24" /><RowDefinition Height="24" /><RowDefinition Height="24" />
+                                <RowDefinition Height="24" /><RowDefinition Height="24" /><RowDefinition Height="24" /><RowDefinition Height="24" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="C++ (src/)" FontWeight="Bold" Foreground="{x:Static local:Palette.Muted}" />
+                            <TextBlock Grid.Column="1" Text="C# (gui/…Core/)" FontWeight="Bold" Foreground="{x:Static local:Palette.Muted}" />
+                            <TextBlock Grid.Row="1" Text="input_parser.cpp" FontFamily="Cascadia Mono, Consolas" /><TextBlock Grid.Row="1" Grid.Column="1" Text="InputParser.cs" FontFamily="Cascadia Mono, Consolas" />
+                            <TextBlock Grid.Row="2" Text="page_replacement.h" FontFamily="Cascadia Mono, Consolas" /><TextBlock Grid.Row="2" Grid.Column="1" Text="PageReplacer.cs" FontFamily="Cascadia Mono, Consolas" />
+                            <TextBlock Grid.Row="3" Text="fifo.cpp · lru.cpp" FontFamily="Cascadia Mono, Consolas" /><TextBlock Grid.Row="3" Grid.Column="1" Text="Algorithms.cs" FontFamily="Cascadia Mono, Consolas" />
+                            <TextBlock Grid.Row="4" Text="optimal.cpp · clock.cpp" FontFamily="Cascadia Mono, Consolas" /><TextBlock Grid.Row="4" Grid.Column="1" Text="Algorithms.cs" FontFamily="Cascadia Mono, Consolas" />
+                            <TextBlock Grid.Row="5" Text="simulator.cpp" FontFamily="Cascadia Mono, Consolas" /><TextBlock Grid.Row="5" Grid.Column="1" Text="Simulation.cs" FontFamily="Cascadia Mono, Consolas" />
+                            <TextBlock Grid.Row="6" Text="(çıktı karşılaştırma)" Foreground="{x:Static local:Palette.Muted}" /><TextBlock Grid.Row="6" Grid.Column="1" Text="CppValidator.cs" FontFamily="Cascadia Mono, Consolas" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="OTOMATİK TESTLER" />
+                        <TextBlock Style="{StaticResource Body}" Text="PageReplacementSim.Tests projesi şunları kontrol eder:" Margin="0,0,0,6" />
+                        <TextBlock Style="{StaticResource Hint}" Text="• docs/algorithm_comparison.md tablosundaki 28 değer (4 algoritma × 1–7 çerçeve)" />
+                        <TextBlock Style="{StaticResource Hint}" Text="• C++ birim testlerindeki FIFO, LRU, OPT sonuçları" />
+                        <TextBlock Style="{StaticResource Hint}" Text="• Clock için 300 rastgele dizi, bağımsız ikinci şans modeliyle" />
+                        <TextBlock Style="{StaticResource Hint}" Text="• InputParser hata kuralları" />
+                        <TextBlock Style="{StaticResource Hint}" Text="• simulator.exe ile 224 çalıştırmada adım adım birebir eşleşme" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

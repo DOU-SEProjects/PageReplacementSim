@@ -1,0 +1,189 @@
+<UserControl x:Class="PageReplacementSim.Gui.Views.StepView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:PageReplacementSim.Gui"
+             xmlns:controls="clr-namespace:PageReplacementSim.Gui.Controls"
+             xmlns:core="clr-namespace:PageReplacementSim.Core;assembly=PageReplacementSim.Core">
+    <Grid DataContext="{Binding Step}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Algoritma seçimi -->
+        <UniformGrid Columns="4" Margin="0,0,-12,16">
+            <RadioButton Style="{StaticResource AlgoRadio}" Tag="{x:Static local:Palette.Fifo}"
+                         IsChecked="{Binding Algorithm, Converter={StaticResource EnumEq}, ConverterParameter={x:Static core:AlgorithmKind.Fifo}}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock Text="1" DockPanel.Dock="Right" Opacity="0.5" FontWeight="Bold" />
+                        <TextBlock Text="FIFO" FontSize="21" FontWeight="Bold" />
+                    </DockPanel>
+                    <TextBlock Text="İlk gelen ilk çıkar" FontSize="13" Opacity="0.85" />
+                </StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource AlgoRadio}" Tag="{x:Static local:Palette.Lru}"
+                         IsChecked="{Binding Algorithm, Converter={StaticResource EnumEq}, ConverterParameter={x:Static core:AlgorithmKind.Lru}}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock Text="2" DockPanel.Dock="Right" Opacity="0.5" FontWeight="Bold" />
+                        <TextBlock Text="LRU" FontSize="21" FontWeight="Bold" />
+                    </DockPanel>
+                    <TextBlock Text="En uzun süredir kullanılmayan çıkar" FontSize="13" Opacity="0.85" />
+                </StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource AlgoRadio}" Tag="{x:Static local:Palette.Opt}"
+                         IsChecked="{Binding Algorithm, Converter={StaticResource EnumEq}, ConverterParameter={x:Static core:AlgorithmKind.Optimal}}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock Text="3" DockPanel.Dock="Right" Opacity="0.5" FontWeight="Bold" />
+                        <TextBlock Text="OPTIMAL" FontSize="21" FontWeight="Bold" />
+                    </DockPanel>
+                    <TextBlock Text="Gelecekte en geç kullanılacak çıkar" FontSize="13" Opacity="0.85" />
+                </StackPanel>
+            </RadioButton>
+            <RadioButton Style="{StaticResource AlgoRadio}" Tag="{x:Static local:Palette.Clock}"
+                         IsChecked="{Binding Algorithm, Converter={StaticResource EnumEq}, ConverterParameter={x:Static core:AlgorithmKind.Clock}}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock Text="4" DockPanel.Dock="Right" Opacity="0.5" FontWeight="Bold" />
+                        <TextBlock Text="CLOCK" FontSize="21" FontWeight="Bold" />
+                    </DockPanel>
+                    <TextBlock Text="İkinci şans: referans biti 0 olan çıkar" FontSize="13" Opacity="0.85" />
+                </StackPanel>
+            </RadioButton>
+        </UniformGrid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="430" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Sol: zaman çizelgesi + oynatma -->
+            <Grid Margin="0,0,16,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                                <Border Width="16" Height="16" CornerRadius="4" Background="{x:Static local:Palette.FaultBg}" BorderBrush="{x:Static local:Palette.Fault}" BorderThickness="1.5" Margin="0,0,5,0" />
+                                <TextBlock Text="yeni yüklenen (fault)" Style="{StaticResource Hint}" Margin="0,0,14,0" />
+                                <Border Width="16" Height="16" CornerRadius="4" Background="{x:Static local:Palette.HitBg}" BorderBrush="{x:Static local:Palette.Hit}" BorderThickness="1.5" Margin="0,0,5,0" />
+                                <TextBlock Text="hit" Style="{StaticResource Hint}" Margin="0,0,14,0" />
+                                <TextBlock Text="5" TextDecorations="Strikethrough" FontWeight="Bold" Foreground="{x:Static local:Palette.Muted}" FontFamily="Cascadia Mono, Consolas" Margin="0,0,5,0" />
+                                <TextBlock Text="çıkarılan sayfa" Style="{StaticResource Hint}" />
+                            </WrapPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="ZAMAN ÇİZELGESİ" Margin="0" VerticalAlignment="Center" />
+                                <Border Background="{Binding AlgorithmBrush}" CornerRadius="6" Padding="8,2" Margin="10,0,0,0">
+                                    <TextBlock Text="{Binding AlgorithmInfo.Name}" Foreground="White" FontWeight="Bold" FontSize="12" />
+                                </Border>
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,8,0,0"
+                                   Text="{Binding AlgorithmInfo.Description}" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <controls:TimelineControl Simulation="{Binding Simulation}" CurrentStep="{Binding CurrentStep}" Margin="0,0,0,6" />
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="14,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource IconButton}" Content="&#xE892;" Command="{Binding FirstCommand}" ToolTip="Başa dön (Home)" Margin="0,0,6,0" />
+                            <Button Style="{StaticResource IconButton}" Content="&#xE76B;" Command="{Binding PreviousCommand}" ToolTip="Önceki adım (←)" Margin="0,0,6,0" />
+                            <Button Style="{StaticResource PrimaryButton}" FontFamily="Segoe MDL2 Assets" FontSize="18" Width="58" Height="46"
+                                    Content="{Binding PlayGlyph}" Command="{Binding PlayPauseCommand}" ToolTip="Oynat / durdur (Boşluk)" Margin="0,0,6,0" />
+                            <Button Style="{StaticResource IconButton}" Content="&#xE76C;" Command="{Binding NextCommand}" ToolTip="Sonraki adım (→)" Margin="0,0,6,0" />
+                            <Button Style="{StaticResource IconButton}" Content="&#xE893;" Command="{Binding LastCommand}" ToolTip="Sona git (End)" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding StepLabel}" FontSize="17" FontWeight="Bold" VerticalAlignment="Center"
+                                   Margin="18,0,14,0" MinWidth="120" />
+                        <Slider Grid.Column="2" Minimum="0" Maximum="{Binding TotalSteps}" Value="{Binding CurrentStep}"
+                                IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" Focusable="False"
+                                ToolTip="Sürükleyerek istediğiniz adıma gidin" />
+                        <StackPanel Grid.Column="3" Margin="18,0,0,0" VerticalAlignment="Center">
+                            <DockPanel>
+                                <TextBlock Text="Hız" FontSize="12" FontWeight="SemiBold" Foreground="{x:Static local:Palette.Muted}" />
+                                <TextBlock Text="{Binding SpeedText}" FontSize="12" Foreground="{x:Static local:Palette.Muted}" HorizontalAlignment="Right" />
+                            </DockPanel>
+                            <Slider Minimum="1" Maximum="5" Value="{Binding Speed}" Width="150" IsSnapToTickEnabled="True" TickFrequency="1" Focusable="False" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Sağ: açıklama, iç durum, istatistik -->
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,10">
+                                <Border DockPanel.Dock="Right" Background="{Binding StatusBackground}" CornerRadius="8" Padding="10,4">
+                                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontWeight="Bold" FontSize="14" />
+                                </Border>
+                                <TextBlock Style="{StaticResource CardTitle}" Text="BU ADIMDA NE OLDU?" Margin="0" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="Bold" TextWrapping="Wrap" Foreground="{Binding StatusBrush}" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding Details}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,3">
+                                            <TextBlock Text="•" FontSize="15" Foreground="{x:Static local:Palette.Faint}" Margin="0,0,8,0" DockPanel.Dock="Left" />
+                                            <TextBlock Text="{Binding}" Style="{StaticResource Body}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="ALGORİTMANIN İÇİ" Margin="0" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding AlgorithmInfo.FullName}" Foreground="{Binding AlgorithmBrush}" FontWeight="Bold" FontSize="12.5" Margin="10,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <controls:StateView Simulation="{Binding Simulation}" CurrentStep="{Binding CurrentStep}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="ŞU ANA KADAR" />
+                            <UniformGrid Columns="3">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Hits}" FontSize="32" FontWeight="Bold" Foreground="{x:Static local:Palette.Hit}" />
+                                    <TextBlock Text="hit" Style="{StaticResource Hint}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Faults}" FontSize="32" FontWeight="Bold" Foreground="{x:Static local:Palette.Fault}" />
+                                    <TextBlock Text="page fault" Style="{StaticResource Hint}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding HitRatioText}" FontSize="32" FontWeight="Bold" />
+                                    <TextBlock Text="isabet oranı" Style="{StaticResource Hint}" />
+                                </StackPanel>
+                            </UniformGrid>
+                            <ProgressBar Value="{Binding HitRatio, Mode=OneWay}" Maximum="1" Height="8" Margin="0,12,0,8"
+                                         Foreground="{x:Static local:Palette.Hit}" Background="{x:Static local:Palette.FaultBg}" BorderThickness="0" />
+                            <TextBlock Text="{Binding FinalSummary}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

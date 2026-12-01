@@ -14,3 +14,8 @@ simulator
 *~
 .DS_Store
 Thumbs.db
+
+# WPF görselleştirici (gui/) derleme çıktıları
+obj/
+.vs/
+gui/publish/

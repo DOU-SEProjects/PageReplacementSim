@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="PageReplacementSim.Core/PageReplacementSim.Core.csproj" />
+  <Project Path="PageReplacementSim.Gui/PageReplacementSim.Gui.csproj" />
+  <Project Path="PageReplacementSim.Tests/PageReplacementSim.Tests.csproj" />
+</Solution>

@@ -19,6 +19,17 @@ C++17 ile FIFO, LRU, Optimal ve Clock algoritmalarını aynı sayfa referans diz
 
 Aşağıdaki komutlar bu sürüm içindir. Takvimde bir haftanın geçmiş olması, o işin tamamlandığını göstermez.
 
+## Görselleştirici (WPF)
+
+`gui/` klasöründe dört algoritmayı adım adım gösteren, karşılaştıran ve Belady anomalisini işaretleyen bir Windows arayüzü vardır. Arayüz, derlenmiş `simulator.exe` ile her adımı karşılaştırarak C++ sonuçlarıyla aynı olduğunu doğrular.
+
+```powershell
+dotnet run --project gui/PageReplacementSim.Gui
+dotnet run --project gui/PageReplacementSim.Tests
+```
+
+Ayrıntılar, kısayollar ve sunum akışı: [docs/gui-demo.md](docs/gui-demo.md).
+
 ## Amaç
 
 Bellek doluyken hangi sayfanın çıkarılacağına karar veren yöntemlerin page fault ve hit sayılarını karşılaştırmak; FIFO üzerinde Belady anomalisini göstermek. Bu bir algoritma simülasyonudur; gerçek disk erişim süresi veya işletim sistemi başarımı ölçümü henüz yapılmaz.
