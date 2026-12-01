@@ -24,4 +24,5 @@ test: all
 	./build/clock_tests.exe
 	$(CXX) $(CXXFLAGS) tests/lru_test.cpp src/lru.cpp src/simulator.cpp -o build/lru_tests.exe
 	./build/lru_tests.exe
+	sh tests/cli_regression.sh ./$(TARGET)
 .PHONY: all clean test

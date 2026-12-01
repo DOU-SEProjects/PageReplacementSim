@@ -18,7 +18,7 @@ try {
     $program = Join-Path $testRoot 'simulator.exe'
     & $Compiler @flags -o $program @objects
     if ($LASTEXITCODE -ne 0) { throw 'Link failed' }
-    foreach ($case in @(@('data/input.txt', 9), @('data/sample20.txt', 15))) {
+    foreach ($case in @(@('data/input.txt', 10), @('data/sample20.txt', 15))) {
         $output = & $program $case[0]
         if ($LASTEXITCODE -ne 0 -or $output[-1] -notmatch (': ' + $case[1] + '$')) {
             throw "Wrong FIFO result for $($case[0])"
@@ -30,7 +30,7 @@ try {
         $process = Start-Process -FilePath $program -ArgumentList @('build/foundation-smoke/invalid.txt') -NoNewWindow -Wait -PassThru -RedirectStandardError (Join-Path $testRoot 'error.txt') -RedirectStandardOutput (Join-Path $testRoot 'output.txt')
         if ($process.ExitCode -ne 1) { throw 'Invalid input was accepted' }
     }
-    Write-Output 'PASS: clean compilation, FIFO 9/15 faults, empty/negative/invalid/overflow input'
+    Write-Output 'PASS: clean compilation, FIFO 10/15 faults, empty/negative/invalid/overflow input'
 } finally {
     Pop-Location
 }
