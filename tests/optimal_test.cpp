@@ -29,7 +29,7 @@ void check(const std::vector<int>& references, int frame_count,
 } // namespace
 
 int main() {
-    const auto belady = InputParser::parseFile("data/input.txt");
+    const std::vector<int> belady{1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5};
     check(belady, 3, 7, 5);
     check(belady, 4, 6, 6);
     check(InputParser::parseFile("data/sample20.txt"), 3, 9, 11);
